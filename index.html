@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Te Tocó · Sorteo de intercambio</title>
-<meta name="claude:search" content="Te Tocó es una app para el sorteo del intercambio de regalos (amigo secreto, Santa secreto, intercambio navideño). Escribes los nombres de los participantes, haces un sorteo animado y cada quien toca un regalo para descubrir a quién le va a regalar, con un solo link para el grupo, un link por persona o pasando el celular. Escena nocturna verde pino con nieve, series de luces, regalo rojo con moño dorado, confeti, fuegos artificiales y música navideña.">
+<meta name="claude:search" content="Te Tocó es una app para el sorteo del intercambio de regalos (amigo secreto, Santa secreto, intercambio navideño). Escribes los nombres de los participantes, haces un sorteo animado y cada quien toca un regalo para descubrir a quién le va a regalar, con un link secreto por persona o pasando el celular. Escena nocturna verde pino con nieve, series de luces, regalo rojo con moño dorado, confeti, fuegos artificiales y música navideña.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Mountains+of+Christmas:wght@700&display=swap">
@@ -208,20 +208,13 @@ details.base input{margin-top:8px;font-size:15px}
     <p class="lead">Nadie, ni tú, ve aquí quién le tocó a quién. Elige cómo lo van a descubrir:</p>
   </div>
   <div class="tabs" role="tablist">
-    <button type="button" role="tab" id="tabGroup" aria-controls="paneGroup" aria-selected="true">Un link al grupo</button>
-    <button type="button" role="tab" id="tabLinks" aria-controls="paneLinks" aria-selected="false">Uno por persona</button>
+    <button type="button" role="tab" id="tabLinks" aria-controls="paneLinks" aria-selected="true">Link personal</button>
     <button type="button" role="tab" id="tabHere" aria-controls="paneHere" aria-selected="false">En persona</button>
   </div>
-  <div class="panel" id="paneGroup" role="tabpanel">
-    <h2 class="pH">Un solo link para todos</h2>
-    <ol class="steps"><li>Manda este link al grupo de WhatsApp, o por correo o Teams.</li><li>Cada quien lo abre y toca <b>su</b> nombre.</li><li>El regalo se abre y solo esa persona ve a quién le tocó. Tú haces lo mismo con el tuyo.</li></ol>
-    <div class="allRow"><a class="btn wa" id="waGroup" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 2a7 7 0 1 1-3.6 13l-.3-.2-2.4.6.6-2.3-.2-.4A7 7 0 0 1 12 5Z"/></svg>Mandar al grupo</a><button class="btn gold" id="copyGroup" type="button">Copiar link</button></div>
-    <p class="hint">Como con papelitos: funciona si cada quien toca solo su nombre. Cada celular recuerda quién lo abrió y después solo muestra ese nombre.</p>
-  </div>
-  <div class="panel" id="paneLinks" role="tabpanel" hidden>
-    <p class="hint">Mándale a cada quien su link secreto. Al abrirlo verá un regalo que, al tocarlo, le revela a quién le va a regalar.</p>
+  <div class="panel" id="paneLinks" role="tabpanel">
+    <h2 class="pH">Cada quien, su link secreto</h2>
+    <ol class="steps"><li>Pica <b>WhatsApp</b> y mándale a cada persona su link en su chat individual.</li><li>Cada link abre <b>solo</b> el regalo de esa persona. Nadie puede ver el de otro.</li><li>El tuyo mándatelo a ti mismo. No abras los de los demás y nadie sabrá nada, ni tú.</li></ol>
     <ul class="links" id="linkList"></ul>
-    <div class="allRow"><button class="btn ghost sm" id="copyAll" type="button">Copiar todos los links</button></div>
   </div>
   <div class="panel" id="paneHere" role="tabpanel" hidden>
     <p class="hint">Pásale el celular a cada participante: que toque su nombre, descubra su regalo y lo oculte antes de pasarlo al siguiente.</p>
@@ -290,8 +283,8 @@ details.base input{margin-top:8px;font-size:15px}
 
 <section id="bad" hidden>
   <div class="heroGift" aria-hidden="true"><svg class="gift" viewBox="0 0 200 220"><ellipse class="shadow" cx="100" cy="207" rx="72" ry="9"/><g class="base"><rect x="30" y="100" width="140" height="100" rx="10" fill="url(#gRed)"/><rect x="88" y="100" width="24" height="100" fill="url(#gGold)"/></g><g class="lid"><rect x="22" y="74" width="156" height="32" rx="8" fill="url(#gRed2)"/><rect x="86" y="74" width="28" height="32" fill="url(#gGold)"/></g></svg></div>
-  <h1>Este link no abrió</h1>
-  <p class="lead">Parece incompleto. Pídele a quien organizó el intercambio que te lo vuelva a mandar.</p>
+  <h1 id="badH">Este link no abrió</h1>
+  <p class="lead" id="badP">Parece incompleto. Pídele a quien organizó el intercambio que te lo vuelva a mandar.</p>
   <button class="btn gold" id="goHome" type="button">Ir al inicio</button>
 </section>
 
@@ -347,7 +340,7 @@ const initial=n=>([...String(n).trim()][0]||'?').toUpperCase();
 const norm=s=>s.toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const BASE_URL=location.origin+location.pathname;
 const KEY='tetoco-v1';
-let S={title:'',names:[],draw:null,tab:'group',base:'',sfx:true,music:true};
+let S={title:'',names:[],draw:null,tab:'links',base:'',sfx:true,music:true};
 let G=null;
 const meKey=c=>'tetoco-me-'+c;
 const getMe=c=>{try{const v=localStorage.getItem(meKey(c));return v===null?null:+v}catch(e){return null}};
@@ -502,9 +495,8 @@ function addNames(list){
 function renderShare(){
   const d=S.draw,n=S.names.length;
   $('shareMeta').textContent=`${S.title.trim()||'Intercambio'} · ${n} participantes · Sorteo ${d.code}`;
-  const tab=['group','links','here'].includes(S.tab)?S.tab:'group';
-  [['group','tabGroup','paneGroup'],['links','tabLinks','paneLinks'],['here','tabHere','paneHere']].forEach(([k,t,p])=>{$(t).setAttribute('aria-selected',String(tab===k));$(p).hidden=tab!==k});
-  $('waGroup').href=waGroup();
+  const tab=S.tab==='here'?'here':'links';
+  [['links','tabLinks','paneLinks'],['here','tabHere','paneHere']].forEach(([k,t,p])=>{$(t).setAttribute('aria-selected',String(tab===k));$(p).hidden=tab!==k});
   $('linkList').innerHTML=S.names.map((nm,i)=>`<li class="lrow${d.sent[i]?' sent':''}"><span class="av" style="--c:${col(i)}">${esc(initial(nm))}</span><span class="nm">${esc(nm)}<small>${d.sent[i]?'Link enviado ✓':'Sin enviar'}</small></span><a class="btn wa sm" href="${esc(waFor(i))}" target="_blank" rel="noopener" data-wa="${i}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 2a7 7 0 1 1-3.6 13l-.3-.2-2.4.6.6-2.3-.2-.4A7 7 0 0 1 12 5Z"/></svg>WhatsApp</a><button class="btn ghost sm cp" type="button" data-copy="${i}" aria-label="Copiar el link de ${esc(nm)}" title="Copiar link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></li>`).join('');
   $('tiles').innerHTML=S.names.map((nm,i)=>`<button type="button" class="tile${d.seen[i]?' seen':''}" style="--c:${col(i)}" data-i="${i}"><span class="tn">${esc(nm)}</span><small>${d.seen[i]?'Ya lo descubrió ✓':'Toca para descubrir'}</small></button>`).join('');
 }
@@ -523,7 +515,7 @@ let drawing=false;
 async function doDraw(){
   if(drawing||S.names.length<3)return;drawing=true;initAudio();
   const n=S.names.length;
-  S.draw={code:makeCode(),to:cycle(n),seen:Array(n).fill(false),sent:Array(n).fill(false)};S.tab='group';save();
+  S.draw={code:makeCode(),to:cycle(n),seen:Array(n).fill(false),sent:Array(n).fill(false)};S.tab='links';save();
   await drawAnim();
   show('share');renderShare();fireworks(3);drawing=false}
 
@@ -577,7 +569,8 @@ function readGroup(code){const f=dec(code);if(!f||f[0]!=='g1'||f.length<5)return
 /* ---------- Rutas ---------- */
 function route(){
   let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){h=location.hash.slice(1)}
-  if(h.startsWith('g-')){G=readGroup(h.slice(2).toLowerCase());if(G){showPick();return}show('bad');return}
+  if(h.startsWith('g-')){$('badH').textContent='Este link ya no se usa';$('badP').textContent='Ahora cada quien recibe su propio link secreto. Pídele a quien organiza el intercambio que te mande el tuyo.';show('bad');return}
+  $('badH').textContent='Este link no abrió';$('badP').textContent='Parece incompleto. Pídele a quien organizó el intercambio que te lo vuelva a mandar.';
   if(h.startsWith('r-')){const f=dec(h.slice(2).toLowerCase());if(f&&f[0]==='v1'&&f.length>=5&&f[2]&&f[3]){showReveal(f[2],f[3],f[4],f[1],'link');return}show('bad');return}
   if(S.draw){show('share');renderShare()}else{show('setup');renderSetup()}}
 addEventListener('hashchange',route);
@@ -589,8 +582,6 @@ $('name').addEventListener('paste',e=>{const t=(e.clipboardData&&e.clipboardData
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;const i=+b.dataset.i,li=b.closest('.chip');sfx.drop();li.classList.add('out');setTimeout(()=>{S.names.splice(i,1);S.draw=null;save();renderSetup()},220)});
 $('drawBtn').addEventListener('click',doDraw);
 $('heroGift').addEventListener('click',()=>{initAudio();const g=$('heroGift');g.classList.remove('boing');void g.offsetWidth;g.classList.add('boing');sfx.sparkle();const[x,y]=centerOf(g);burst(x,y,60)});
-$('tabGroup').addEventListener('click',()=>{S.tab='group';save();renderShare();sfx.pop()});
-$('copyGroup').addEventListener('click',()=>copy(groupLink(),'Link del grupo copiado'));
 $('pickTiles').addEventListener('click',async e=>{const t=e.target.closest('.tile');if(!t||!G)return;const i=+t.dataset.i,nm=G.names[i];
   if(getMe(G.code)!==i){const ok=await ask({title:`¿Eres ${nm}?`,text:'Toca solo tu nombre y asegúrate de que nadie más esté viendo la pantalla.',yes:`Sí, soy ${nm}`,no:'No'});if(!ok)return}
   showReveal(nm,G.names[G.to[i]],G.title,G.code,'group',i);$('done').hidden=false});
@@ -601,7 +592,6 @@ $('linkList').addEventListener('click',e=>{
   const c=e.target.closest('[data-copy]'),w=e.target.closest('[data-wa]');
   if(c){const i=+c.dataset.copy;copy(linkFor(i),`Link de ${S.names[i]} copiado`);S.draw.sent[i]=true;save();setTimeout(renderShare,400)}
   if(w){const i=+w.dataset.wa;S.draw.sent[i]=true;save();setTimeout(renderShare,600)}});
-$('copyAll').addEventListener('click',()=>{const txt=S.names.map((nm,i)=>`${nm}: ${linkFor(i)}`).join('\n\n');copy(txt,'Todos los links copiados')});
 if(0)$('baseUrl').addEventListener('change',e=>{const v=e.target.value.trim();if(!v||/^https:\/\//i.test(v)){S.base=v===BASE_URL?'':v;save();renderShare();toast('Link actualizado')}else{toast('El link debe empezar con https://');e.target.value=baseUrl()}});
 $('tiles').addEventListener('click',async e=>{const t=e.target.closest('.tile');if(!t)return;const i=+t.dataset.i,nm=S.names[i],seen=S.draw.seen[i];
   const ok=await ask(seen?{title:`¿Volver a abrir el de ${nm}?`,text:`${nm} ya descubrió su regalo. Ábrelo solo si eres ${nm}.`,yes:`Soy ${nm}`,no:'Cancelar'}:{title:`¿Eres ${nm}?`,text:'Asegúrate de que nadie más esté viendo la pantalla.',yes:`Sí, soy ${nm}`,no:'No'});
